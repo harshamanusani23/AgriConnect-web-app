@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy Crops & Fruits - AgriConnect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2E7D32;
+            --secondary-color: #81C784;
+            --accent-color: #1B5E20;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+        }
+
+        .product-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-add {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50px;
+            transition: 0.3s ease;
+        }
+
+        .btn-add:hover {
+            background: var(--accent-color);
+        }
+
+        .cart-container {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .checkout-btn {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50px;
+            width: 100%;
+            transition: 0.3s ease;
+        }
+
+        .checkout-btn:hover {
+            background: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">AgriConnect</a>
+        </div>
+    </nav>
+
+    <!-- Product Section -->
+    <div class="container mt-4">
+        <h2 class="text-center mb-4">Buy Fresh Crops & Fruits from Farmers</h2>
+        <div class="row" id="productList">
+            <!-- Farmers' crops will be loaded here dynamically -->
+        </div>
+    </div>
+
+    <!-- Cart Section -->
+    <div class="container mt-4">
+        <h3>Your Cart</h3>
+        <div class="cart-container">
+            <ul id="cartList" class="list-group"></ul>
+            <p class="mt-2"><strong>Total: ₹<span id="cartTotal">0</span></strong></p>
+            <button class="btn checkout-btn mt-2" onclick="placeOrder()">Place Order</button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+
+        // Fetch farmers' crops from the database
+        function loadProducts() {
+            fetch("http://localhost/AgriConnect/farmers.php")
+            .then(response => response.json())
+            .then(data => {
+                let productList = document.getElementById("productList");
+                productList.innerHTML = "";
+
+                if (data.length === 0) {
+                    productList.innerHTML = `<p class="text-center">No crops available from farmers at the moment.</p>`;
+                } else {
+                    data.forEach(farmer => {
+                        productList.innerHTML += `
+                            <div class="col-md-4">
+                                <div class="product-card">
+                                    <h4>${farmer.crop}</h4>
+                                    <p><strong>Farmer:</strong> ${farmer.name}</p>
+                                    <p>Available: ${farmer.quantity} kg</p>
+                                    <p>Price: ₹${farmer.price} per kg</p>
+                                    <button class="btn btn-add" onclick="addToCart('${farmer.name}', '${farmer.crop}', ${farmer.quantity}, ${farmer.price})">Add to Cart</button>
+                                </div>
+                            </div>`;
+                    });
+                }
+            })
+            .catch(error => console.error("Error fetching farmer details:", error));
+        }
+
+        // Add product to cart
+        function addToCart(farmer, crop, quantity, price) {
+            let item = cart.find(item => item.crop === crop && item.farmer === farmer);
+
+            if (item) {
+                item.quantity++;
+            } else {
+                cart.push({ farmer, crop, quantity, price, cartQuantity: 1 });
+            }
+
+            updateCart();
+        }
+
+        // Update cart UI
+        function updateCart() {
+            let cartList = document.getElementById("cartList");
+            let cartTotal = document.getElementById("cartTotal");
+
+            cartList.innerHTML = "";
+            let total = 0;
+
+            cart.forEach(item => {
+                total += item.price * item.cartQuantity;
+                cartList.innerHTML += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${item.crop} (${item.farmer}) - ${item.cartQuantity}kg
+                        <span>₹${item.price * item.cartQuantity}</span>
+                        <button class="btn btn-sm btn-danger" onclick="removeFromCart('${item.crop}', '${item.farmer}')">&times;</button>
+                    </li>`;
+            });
+
+            cartTotal.textContent = total;
+        }
+
+        // Remove item from cart
+        function removeFromCart(crop, farmer) {
+            cart = cart.filter(item => !(item.crop === crop && item.farmer === farmer));
+            updateCart();
+        }
+
+        // Place order (send data to server)
+        function placeOrder() {
+            if (cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+
+            let orderDetails = {
+                customer: "Customer Name", // In a real app, fetch from session
+                items: cart
+            };
+
+            fetch("place_order.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(orderDetails)
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                cart = [];
+                updateCart();
+            })
+            .catch(error => console.error("Error placing order:", error));
+        }
+
+        // Load farmers' crops on page load
+        window.onload = loadProducts;
+    </script>
+
+</body>
+</html>

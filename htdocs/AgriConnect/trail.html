@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriConnect - Pesticide Shop Finder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2E7D32;
+            --secondary-color: #81C784;
+            --accent-color: #1B5E20;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .hero-section {
+            background: linear-gradient(rgba(46, 125, 50, 0.9), rgba(27, 94, 32, 0.9)), url('/api/placeholder/1920/400');
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-box {
+            border-radius: 50px;
+            padding: 1.2rem 1.5rem;
+            border: 2px solid var(--secondary-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+        }
+
+        .search-btn {
+            border-radius: 50px;
+            padding: 0.8rem 2rem;
+            background: var(--primary-color);
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .shop-card {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        .shop-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .shop-info {
+            padding: 1.5rem;
+        }
+
+        .shop-name {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .shop-details {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .direction-btn {
+            border-radius: 50px;
+            padding: 0.5rem 1.5rem;
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .direction-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .badge-open {
+            background-color: #4CAF50;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+        }
+
+        .contact-icon {
+            color: var(--primary-color);
+            margin-right: 0.5rem;
+        }
+
+        .next-btn {
+            background: var(--primary-color);
+            border-radius: 50px;
+            padding: 0.8rem 2.5rem;
+            border: none;
+            transition: all 0.3s ease;
+            margin: 2rem 0;
+        }
+
+        .next-btn:hover {
+            background: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .no-shops {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        footer {
+            background-color: #2E7D32;
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        footer h4 {
+            margin-bottom: 1.5rem;
+        }
+
+        footer .footer-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 1rem;
+        }
+
+        footer .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        footer .copy {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-leaf me-2"></i>AgriConnect
+            </a>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container">
+            <h1 class="text-center mb-4">Find Nearby Pesticide Shops</h1>
+            <div class="search-container">
+                <input type="text" id="searchInput" class="form-control search-box" placeholder="Enter your location or city">
+                <div class="text-center mt-3">
+                    <button class="btn btn-primary search-btn" onclick="searchShops()">
+                        <i class="fas fa-search me-2"></i>Search Shops
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="shopList" class="row"></div>
+    </div>
+
+    <div class="text-center">
+        <a href="t2.html" class="btn next-btn text-white text-decoration-none">
+            Next Page <i class="fas fa-arrow-right ms-2"></i>
+        </a>
+    </div>
+
+    <footer>
+            <div class="copy">
+                <p>&copy; 2025 Rishikesh. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let shops = [
+            {
+                name: "Sai ram  Pesticides",
+                location: "Devarkadra",
+                contact: "9876543xxx",
+                gmap: "https://www.google.com/maps/place/Sri+Manikanta+Medical/@16.6217626,77.8427497,19.95z/data=!4m6!3m5!1s0x3bc98b03e5cc6da9:0x22be1fcfc6a98dff!8m2!3d16.6222202!4d77.8427712!16s%2Fg%2F11sy1h1hd4?entry=ttu&g_ep=EgoyMDI1MDIxMi4wIKXMDSoASAFQAw%3D%3D",
+                rating: 4.5,
+                isOpen: true,
+                address: "Harsha Hills,Devarkadra"
+            },
+            {
+                name: "Manusani Pesticides",
+                location: "Mahabubnagar",
+                contact: "0000000000",
+                gmap: "https://www.google.com/maps/place/Karthikeya+Gift+Gallery/@16.7425974,77.9872439,20.26z/data=!4m6!3m5!1s0x3bca2790cf2a8227:0xe929bd91735bc874!8m2!3d16.7424483!4d77.9872477!16s%2Fg%2F11tc9z_6y5?entry=ttu&g_ep=EgoyMDI1MDIxMi4wIKXMDSoASAFQAw%3D%3D",
+                rating: 0.0,
+                isOpen: true,
+                address: "Manhjusani's Home,Palamuru"
+            },
+            {
+                name: "AgriMart Pesticides",
+                location: "Delhi",
+                contact: "7654321098",
+                gmap: "https://www.google.com/maps?q=28.7041,77.1025",
+                rating: 4.8,
+                isOpen: true,
+                address: "234, Chandni Chowk, Delhi"
+            }
+        ];
+
+        function searchShops() {
+            let searchQuery = document.getElementById("searchInput").value.toLowerCase();
+            let results = shops.filter(shop => 
+                shop.location.toLowerCase().includes(searchQuery) || 
+                shop.name.toLowerCase().includes(searchQuery) ||
+                shop.address.toLowerCase().includes(searchQuery)
+            );
+
+            let shopListDiv = document.getElementById("shopList");
+            shopListDiv.innerHTML = "";
+            
+            if (results.length === 0) {
+                shopListDiv.innerHTML = `
+                    <div class="col-12">
+                        <div class="no-shops">
+                            <i class="fas fa-store-slash fa-3x mb-3" style="color: #666;"></i>
+                            <h4>No shops found in this area</h4>
+                            <p>Try searching for a different location</p>
+                        </div>
+                    </div>`;
+            } else {
+                results.forEach((shop, index) => {
+                    shopListDiv.innerHTML += `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="shop-card">
+                                <div class="shop-info">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h4 class="shop-name">${shop.name}</h4>
+                                        <span class="badge-open">
+                                            <i class="fas fa-clock me-1"></i>Open
+                                        </span>
+                                    </div>
+                                    <div class="shop-details">
+                                        <p><i class="fas fa-map-marker-alt contact-icon"></i>${shop.address}</p>
+                                        <p><i class="fas fa-phone contact-icon"></i>${shop.contact}</p>
+                                        <p><i class="fas fa-star contact-icon"></i>${shop.rating} stars</p>
+                                        <a href="${shop.gmap}" target="_blank" class="btn direction-btn">
+                                            <i class="fas fa-directions me-1"></i>Get Directions
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+            }
+        }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

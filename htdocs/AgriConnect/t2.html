@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriConnect - Farmer Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2E7D32;
+            --primary-dark: #1B5E20;
+            --accent-color: #FF9800;
+            --danger-color: #DC3545;
+            --success-color: #28A745;
+        }
+
+        body {
+            background-color: #F5F7FA;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: var(--primary-color);
+            padding: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            color: white !important;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .form-container, .table-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .table-title {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .table thead th {
+            background-color: #F8F9FA;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <span class="navbar-brand">
+                <i class="fas fa-leaf"></i>
+                AgriConnect
+            </span>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="form-container">
+            <h3 class="table-title">
+                <i class="fas fa-user-plus"></i>
+                Register New Farmer
+            </h3>
+            <form id="farmerForm">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Farmer Name</label>
+                        <input type="text" id="name" class="form-control" placeholder="Enter farmer's full name" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Contact Number</label>
+                        <input type="tel" id="contact" class="form-control" placeholder="Enter contact number" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Crop Type</label>
+                        <input type="text" id="crop" class="form-control" placeholder="Enter crop type" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Quantity (kg)</label>
+                        <input type="number" id="quantity" class="form-control" placeholder="Enter quantity" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Location</label>
+                        <input type="text" id="location" class="form-control" placeholder="Enter location" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-save"></i> Save Farmer Details
+                </button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <h3 class="table-title">
+                <i class="fas fa-users"></i>
+                Registered Farmers
+            </h3>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Farmer Name</th>
+                            <th>Crop</th>
+                            <th>Quantity</th>
+                            <th>Location</th>
+                            <th>Contact</th>
+                        </tr>
+                    </thead>
+                    <tbody id="farmerTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("farmerForm").addEventListener("submit", function(event) {
+            event.preventDefault(); // Prevent normal form submission
+
+            let formData = new FormData();
+            formData.append("name", document.getElementById("name").value);
+            formData.append("contact", document.getElementById("contact").value);
+            formData.append("crop", document.getElementById("crop").value);
+            formData.append("quantity", document.getElementById("quantity").value);
+            formData.append("location", document.getElementById("location").value);
+
+            fetch("register_farmer.php", { 
+                method: "POST", 
+                body: formData 
+            })
+            .then(response => response.text())
+            .then(message => {
+                alert(message);
+                loadFarmers(); // Reload farmer data
+                document.getElementById("farmerForm").reset();
+            })
+            .catch(error => console.error("Error:", error));
+        });
+
+        function loadFarmers() {
+            fetch("fetch_farmers.php")
+                .then(response => response.json())
+                .then(farmers => {
+                    let farmerTable = document.getElementById("farmerTable");
+                    farmerTable.innerHTML = "";
+
+                    farmers.forEach(farmer => {
+                        farmerTable.innerHTML += `
+                            <tr>
+                                <td>${farmer.name}</td>
+                                <td>${farmer.crop}</td>
+                                <td>${farmer.quantity} kg</td>
+                                <td>${farmer.location}</td>
+                                <td>${farmer.contact}</td>
+                            </tr>`;
+                    });
+                })
+                .catch(error => console.error("Error fetching farmers:", error));
+        }
+
+        window.onload = loadFarmers;
+    </script>
+</body>
+</html>
